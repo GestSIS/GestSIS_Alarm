@@ -1,9 +1,12 @@
-FROM python:3.13.5
+FROM python:3.13-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends default-libmysqlclient-dev build-essential
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
+
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-RUN pip install uv
+# venv hors du bind mount /app : les dépendances restent dans le conteneur
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+
 WORKDIR /app
 
 CMD ["sh"]
