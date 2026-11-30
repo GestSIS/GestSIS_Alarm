@@ -22,12 +22,9 @@ env = environ.Env(GESTSIS_ALARM_DEBUG_MODE=(bool, False))
 environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
 if env("SENTRY_DSN", default=None):
-    sentry_sdk.init(
-        dsn=env("SENTRY_DSN"),
-        # Add data like request headers and IP for users;
-        # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
-        send_default_pii=True,
-    )
+    # sentry-sdk 3 : send_default_pii remplacé par data_collection, qui collecte
+    # déjà les infos utilisateur·rice (IP, headers) par défaut
+    sentry_sdk.init(dsn=env("SENTRY_DSN"))
 
 SECRET_KEY = env("GESTSIS_ALARM_SECRET_KEY")
 
