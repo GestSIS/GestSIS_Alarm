@@ -21,10 +21,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(GESTSIS_ALARM_DEBUG_MODE=(bool, False))
 environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
+# sentry-sdk 3 : send_default_pii remplacé par data_collection, qui collecte
+# déjà les infos utilisateur·rice (IP, headers) par défaut.
+# Sans les variables locales : elles contiennent des secrets en clair (mots de passe
+# de la boîte mail et de la base, JWT) que le SDK ne masque pas.
+SENTRY_OPTIONS = {"data_collection": {"stack_frame_variables": False}}
+
 if env("SENTRY_DSN", default=None):
-    # sentry-sdk 3 : send_default_pii remplacé par data_collection, qui collecte
-    # déjà les infos utilisateur·rice (IP, headers) par défaut
-    sentry_sdk.init(dsn=env("SENTRY_DSN"))
+    sentry_sdk.init(dsn=env("SENTRY_DSN"), **SENTRY_OPTIONS)
 
 SECRET_KEY = env("GESTSIS_ALARM_SECRET_KEY")
 
